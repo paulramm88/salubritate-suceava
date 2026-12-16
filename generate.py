@@ -216,7 +216,7 @@ def write_feeds(feeds, now, target):
         source = escape(entry.get("municipality", entry["source"]))
         rows.append(f'<tr data-uat="{uat}" data-op="{operator}"><th>{uat}'
                     f'<small><a href="{source}">{operator}</a> · {info}</small></th>'
-                    '<td colspan="3">Program manual în HACS</td></tr>')
+                    '<td colspan="3">Program manual în Home Assistant</td></tr>')
     (target / "index.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2)
                                        + "\n", encoding="utf-8")
     options = "".join(f'<option>{escape(row["uat"])}</option>' for row in directory)

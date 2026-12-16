@@ -14,14 +14,17 @@ Calendare de colectare pentru gospodării, API JSON și integrare comunitară pe
 
 [Sursele și rezultatele pentru cele 42 de localități verificate](SURSE.md) includ 11 programe noi. La Broșteni, Grămești, Panaci și Straja, ridicările viitoare sunt estimate din grafice anterioare.
 
-## Instalare prin HACS
+## Instalare prin Marketplace
 
-1. [Deschide Salubritate Suceava în HACS sau Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=paulramm88&repository=salubritate-suceava&category=integration). Dacă ți se cere, confirmă adăugarea depozitului și conectează contul GitHub.
-2. Descarcă **Salubritate Suceava** și repornește Home Assistant.
-3. În **Settings → Devices & services → Add integration** caută **Salubritate Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul, strada, zona sau ziua confirmată pentru adresa ta. În Rădăuți poți selecta și strada din zona de colectare.
-4. Pentru altă zonă, adaugă încă o instanță din aceeași integrare.
+În Home Assistant 2026.11 sau mai nou, folosește un cont de administrator.
 
-Dacă linkul nu se deschide, folosește **Settings → Marketplace → Add from link** sau **HACS → ⋮ → Custom repositories**. Introdu `https://github.com/paulramm88/salubritate-suceava` și alege tipul **Integration**.
+1. [Deschide Salubritate Suceava în Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=paulramm88&repository=salubritate-suceava&category=integration). Dacă ți se cere, conectează contul GitHub și confirmă adăugarea depozitului.
+2. Apasă **Instalează**, verifică versiunea și confirmă cu **Instalează**. Repornește Home Assistant doar dacă ți se solicită.
+3. Alege comuna sau orașul, apoi satul, strada, zona sau ziua de colectare, după caz. Pentru o localitate marcată „manual”, introdu programul cunoscut.
+
+Dacă linkul nu se deschide, mergi la **Configurare → Marketplace** și caută **Salubritate Suceava**. Dacă nu apare, apasă **Adaugă prin link**, introdu `https://github.com/paulramm88/salubritate-suceava` și apasă **Adaugă**. Alege **Integrare** dacă ți se cere, apoi deschide **Salubritate Suceava** și continuă de la pasul 2.
+
+Dacă formularul nu apare după instalare sau vrei să adaugi altă zonă, mergi la **Configurare → Dispozitive și servicii → Adaugă integrare** și caută **Salubritate Suceava**.
 
 **Trecerea de la versiunea 1.2.x din proiectul [Ritmic Suceava](https://github.com/paulramm88/ritmic-suceava), numit anterior `ritmic-veresti`** · Proiectul județean se instalează separat. Prima lui versiune este 1.0.0, cu domeniul `salubritate_suceava`. Pentru o zonă Ritmic poți păstra integrarea existentă și o poți actualiza la 2.0.1 sau mai recentă pentru noua adresă a API-ului. Pentru alt operator, notează configurația veche, inclusiv datele introduse manual. Adaugă aici aceeași zonă și actualizează automatizările cu noile entități. După verificare, dezactivează vechea intrare pentru a evita notificările duble. Nu se transferă automat intrările sau istoricul.
 
@@ -54,9 +57,9 @@ Sunt excluse platformele de blocuri, firmele și campaniile speciale. Lotul 2 fo
 
 Pentru completarea programelor lipsă, poți adăuga în [Issues](https://github.com/paulramm88/salubritate-suceava/issues) un link public al primăriei sau al operatorului cu data intrării în vigoare, traseul, tipurile de deșeuri și frecvențele. Pentru colectarea la 14 zile este utilă o dată exactă de referință. Evită documentele cu date personale.
 
-## Calendare fără HACS
+## Abonare la calendare ICS
 
-Din [pagina programelor](https://paulramm88.github.io/salubritate-suceava/) copiază adresa calendarului dorit. În Home Assistant mergi la **Settings → Devices & services → Add integration → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
+Din [pagina programelor](https://paulramm88.github.io/salubritate-suceava/) copiază adresa calendarului dorit. În Home Assistant mergi la **Configurare → Dispozitive și servicii → Adaugă integrare → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
 
 ## API v1
 

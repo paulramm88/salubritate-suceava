@@ -1,6 +1,6 @@
 # Verificarea documentelor pentru cele 31 de comune cu program manual
 
-**16 decembrie 2026** · Am identificat contractul de delegare pentru fiecare comună. Din documentele publice găsite nu se poate determina următoarea ridicare cu suficientă precizie pentru a genera alerte. Cele 24 de repere istorice Fritehnic și cele șapte comune Mitrofan fără calendar rămân la [configurare manuală](README.md#instalare-prin-hacs).
+**16 decembrie 2026** · Am identificat contractul de delegare pentru fiecare comună. Din documentele publice găsite nu se poate determina următoarea ridicare cu suficientă precizie pentru a genera alerte. Cele 24 de repere istorice Fritehnic și cele șapte comune Mitrofan fără calendar rămân la [configurare manuală](README.md#instalare-prin-marketplace).
 
 ## Ce publică ADI Suceava
 
