@@ -16,10 +16,12 @@ Calendare de colectare pentru gospodării, API JSON și integrare comunitară pe
 
 ## Instalare prin HACS
 
-1. În **HACS → ⋮ → Custom repositories** adaugă `https://github.com/paulramm88/salubritate-suceava` cu tipul **Integration** și apasă **Add**.
-2. Caută **Salubritate Suceava**, apasă **Download** și repornește Home Assistant.
+1. [Deschide Salubritate Suceava în HACS sau Marketplace](https://my.home-assistant.io/redirect/hacs_repository/?owner=paulramm88&repository=salubritate-suceava&category=integration). Dacă ți se cere, confirmă adăugarea depozitului și conectează contul GitHub.
+2. Descarcă **Salubritate Suceava** și repornește Home Assistant.
 3. În **Settings → Devices & services → Add integration** caută **Salubritate Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul, strada, zona sau ziua confirmată pentru adresa ta. În Rădăuți poți selecta și strada din zona de colectare.
 4. Pentru altă zonă, adaugă încă o instanță din aceeași integrare.
+
+Dacă linkul nu se deschide, folosește **Settings → Marketplace → Add from link** sau **HACS → ⋮ → Custom repositories**. Introdu `https://github.com/paulramm88/salubritate-suceava` și alege tipul **Integration**.
 
 **Trecerea de la versiunea 1.2.x din proiectul [Ritmic Suceava](https://github.com/paulramm88/ritmic-suceava), numit anterior `ritmic-veresti`** · Proiectul județean se instalează separat. Prima lui versiune este 1.0.0, cu domeniul `salubritate_suceava`. Pentru o zonă Ritmic poți păstra integrarea existentă și o poți actualiza la 2.0.1 sau mai recentă pentru noua adresă a API-ului. Pentru alt operator, notează configurația veche, inclusiv datele introduse manual. Adaugă aici aceeași zonă și actualizează automatizările cu noile entități. După verificare, dezactivează vechea intrare pentru a evita notificările duble. Nu se transferă automat intrările sau istoricul.
 
