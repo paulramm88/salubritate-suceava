@@ -18,7 +18,7 @@ from . import fetch_feed
 from .const import BASE, DOMAIN
 
 
-class RitmicConfigFlow(ConfigFlow, domain=DOMAIN):
+class SalubritateConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self):

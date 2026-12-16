@@ -1,8 +1,8 @@
 # Salubritate Suceava
 
-Calendare de colectare pentru gospodării, API JSON și integrare comunitară pentru Home Assistant. [Caută programul după comună, oraș, sat sau stradă](https://paulramm88.github.io/ritmic-veresti/).
+Calendare de colectare pentru gospodării, API JSON și integrare comunitară pentru Home Assistant. [Caută programul după comună, oraș, sat sau stradă](https://paulramm88.github.io/salubritate-suceava/).
 
-**Acoperire la 16 decembrie 2026** · [Directorul județean](https://paulramm88.github.io/ritmic-veresti/v1/coverage.json) cuprinde 114 comune, orașe și municipii. 83 au cel puțin un program publicat, inclusiv estimări, cu 585 de selecții în total. Pentru alte 31, Home Assistant poate calcula un calendar privat din datele introduse local. Acoperirea poate fi parțială pe străzi sau pe tipuri de deșeuri.
+**Acoperire la 16 decembrie 2026** · [Directorul județean](https://paulramm88.github.io/salubritate-suceava/v1/coverage.json) cuprinde 114 comune, orașe și municipii. 83 au cel puțin un program publicat, inclusiv estimări, cu 585 de selecții în total. Pentru alte 31, Home Assistant poate calcula un calendar privat din datele introduse local. Acoperirea poate fi parțială pe străzi sau pe tipuri de deșeuri.
 
 | Operator | Cu program publicat | Numai configurare manuală |
 |---|---:|---:|
@@ -16,12 +16,14 @@ Calendare de colectare pentru gospodării, API JSON și integrare comunitară pe
 
 ## Instalare prin HACS
 
-1. În **HACS → ⋮ → Custom repositories** adaugă `https://github.com/paulramm88/ritmic-veresti` cu tipul **Integration** și apasă **Add**.
+1. În **HACS → ⋮ → Custom repositories** adaugă `https://github.com/paulramm88/salubritate-suceava` cu tipul **Integration** și apasă **Add**.
 2. Caută **Salubritate Suceava**, apasă **Download** și repornește Home Assistant.
 3. În **Settings → Devices & services → Add integration** caută **Salubritate Suceava**. Alege comuna sau orașul. Dacă există mai multe trasee, alege satul, strada, zona sau ziua confirmată pentru adresa ta. În Rădăuți poți selecta și strada din zona de colectare.
 4. Pentru altă zonă, adaugă încă o instanță din aceeași integrare.
 
-**Trecerea de la Ritmic Verești sau Ritmic Suceava** · Actualizează din HACS și repornește Home Assistant. Se păstrează depozitul, domeniul intern `ritmic_veresti`, adresele vechi, configurațiile și identificatorii entităților. Nu șterge integrarea existentă.
+**Trecerea de la versiunea 1.2.x din [ritmic-veresti](https://github.com/paulramm88/ritmic-veresti)** · Proiectul județean se instalează separat. Prima lui versiune este 1.0.0, cu domeniul `salubritate_suceava`. Pentru o zonă Ritmic poți rămâne la integrarea existentă. Pentru alt operator, notează configurația veche, inclusiv datele introduse manual. Adaugă aici aceeași zonă și actualizează automatizările cu noile entități. După verificare, dezactivează vechea intrare pentru a evita notificările duble. Nu se transferă automat intrările sau istoricul.
+
+**Abonamente ICS și API** · Pentru traseele preluate din proiectul inițial înlocuiește în adresă `/ritmic-veresti/v1/` cu `/salubritate-suceava/v1/`. Numele fișierului rămâne același.
 
 **Program manual** · Pentru o localitate marcată „manual”, introdu o dată reală de ridicare a deșeurilor reziduale și intervalul în zile (7, 14, 21 sau 28). Pentru hârtie, plastic/metal și sticlă completează doar datele cunoscute. Un interval de 28 de zile diferă de o lună calendaristică. După configurare, programul se calculează local și nu se publică. Dacă se schimbă traseul, elimină intrarea manuală și adaugă noul program. Verifică apoi automatizările care foloseau intrarea veche.
 
@@ -48,27 +50,27 @@ Pentru Fritehnic sunt disponibile și Broșteni, Calafindești, Fundu Moldovei, 
 
 Sunt excluse platformele de blocuri, firmele și campaniile speciale. Lotul 2 folosește săptămâna ISO. Verifică separat anunțurile operatorului pentru sărbători și mutări temporare. Când graficul indică mai multe zile pe aceeași stradă, selectează doar ziua pentru tronsonul tău. Fracțiile cu repartizare ambiguă pot lipsi.
 
-Pentru completarea programelor lipsă, poți adăuga în [Issues](https://github.com/paulramm88/ritmic-veresti/issues) un link public al primăriei sau al operatorului cu data intrării în vigoare, traseul, tipurile de deșeuri și frecvențele. Pentru colectarea la 14 zile este utilă o dată exactă de referință. Evită documentele cu date personale.
+Pentru completarea programelor lipsă, poți adăuga în [Issues](https://github.com/paulramm88/salubritate-suceava/issues) un link public al primăriei sau al operatorului cu data intrării în vigoare, traseul, tipurile de deșeuri și frecvențele. Pentru colectarea la 14 zile este utilă o dată exactă de referință. Evită documentele cu date personale.
 
 ## Calendare fără HACS
 
-Din [pagina programelor](https://paulramm88.github.io/ritmic-veresti/) copiază adresa calendarului dorit. În Home Assistant mergi la **Settings → Devices & services → Add integration → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
+Din [pagina programelor](https://paulramm88.github.io/salubritate-suceava/) copiază adresa calendarului dorit. În Home Assistant mergi la **Settings → Devices & services → Add integration → Remote Calendar**. [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) verifică implicit calendarul o dată la 24 de ore.
 
 ## API v1
 
-[Directorul județean](https://paulramm88.github.io/ritmic-veresti/v1/coverage.json) indică `operator`, `lot`, `status` și lista de identificatori `routes`. Folosește doar traseele cu `status=published` pentru notificări. Pentru `historical`, ziua rezidualelor din iunie 2025 este un reper istoric (1 pentru luni, 7 pentru duminică, valoare nulă dacă lipsesc detalii). Pentru `pending` se cunoaște operatorul. Aceste două categorii nu generează alerte publice.
+[Directorul județean](https://paulramm88.github.io/salubritate-suceava/v1/coverage.json) indică `operator`, `lot`, `status` și lista de identificatori `routes`. Folosește doar traseele cu `status=published` pentru notificări. Pentru `historical`, ziua rezidualelor din iunie 2025 este un reper istoric (1 pentru luni, 7 pentru duminică, valoare nulă dacă lipsesc detalii). Pentru `pending` se cunoaște operatorul. Aceste două categorii nu generează alerte publice.
 
-[Catalogul JSON](https://paulramm88.github.io/ritmic-veresti/v1/index.json) conține identificatorul `id`, numele, unitatea administrativă `uat`, recipientele și sursele fiecărei selecții. Toate adresele acceptă GET fără autentificare.
+[Catalogul JSON](https://paulramm88.github.io/salubritate-suceava/v1/index.json) conține identificatorul `id`, numele, unitatea administrativă `uat`, recipientele și sursele fiecărei selecții. Toate adresele acceptă GET fără autentificare.
 
 | Resursă | Exemplu |
 |---|---|
-| Calendar Mitrofan pentru zona Laura | [v1/vicovu-de-sus-laura.ics](https://paulramm88.github.io/ritmic-veresti/v1/vicovu-de-sus-laura.ics) |
-| Zona 1 din Rădăuți, cu lista străzilor | [v1/radauti-zona-1.json](https://paulramm88.github.io/ritmic-veresti/v1/radauti-zona-1.json) |
-| Program pe 120 de zile | [v1/mihoveni.json](https://paulramm88.github.io/ritmic-veresti/v1/mihoveni.json) |
-| Evenimente de o zi întreagă la poartă | [v1/prelipca.ics](https://paulramm88.github.io/ritmic-veresti/v1/prelipca.ics) |
-| Calendar la punct dacă există `point_source` | [v1/liteni-punct.ics](https://paulramm88.github.io/ritmic-veresti/v1/liteni-punct.ics) |
-| Stradă din municipiul Suceava | [v1/suceava-depoului.json](https://paulramm88.github.io/ritmic-veresti/v1/suceava-depoului.json) |
-| Programul inițial Verești | [v1/veresti.json](https://paulramm88.github.io/ritmic-veresti/v1/veresti.json) |
+| Calendar Mitrofan pentru zona Laura | [v1/vicovu-de-sus-laura.ics](https://paulramm88.github.io/salubritate-suceava/v1/vicovu-de-sus-laura.ics) |
+| Zona 1 din Rădăuți, cu lista străzilor | [v1/radauti-zona-1.json](https://paulramm88.github.io/salubritate-suceava/v1/radauti-zona-1.json) |
+| Program pe 120 de zile | [v1/mihoveni.json](https://paulramm88.github.io/salubritate-suceava/v1/mihoveni.json) |
+| Evenimente de o zi întreagă la poartă | [v1/prelipca.ics](https://paulramm88.github.io/salubritate-suceava/v1/prelipca.ics) |
+| Calendar la punct dacă există `point_source` | [v1/liteni-punct.ics](https://paulramm88.github.io/salubritate-suceava/v1/liteni-punct.ics) |
+| Stradă din municipiul Suceava | [v1/suceava-depoului.json](https://paulramm88.github.io/salubritate-suceava/v1/suceava-depoului.json) |
+| Programul inițial Verești | [v1/veresti.json](https://paulramm88.github.io/salubritate-suceava/v1/veresti.json) |
 
 - `generated_at` este momentul generării în UTC. `through` este ultima zi acoperită, inclusiv.
 - `pickups` conține datele ordonate. Filtrează după ziua locală curentă și după `scope` (`door` sau `point`).

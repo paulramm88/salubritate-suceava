@@ -4,14 +4,14 @@ on:
     branches: [main]
     paths: [generate.py, county.py, operators.py, streets.json, cities.json, radauti.json, index.html, requirements.txt, .github/workflows/pages.yml, test_generate.py]
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '37 */6 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ritmic-pages
+  group: salubritate-pages
   cancel-in-progress: false
 
 jobs:

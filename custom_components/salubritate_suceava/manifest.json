@@ -1,5 +1,5 @@
 {
-  "domain": "ritmic_veresti",
+  "domain": "salubritate_suceava",
   "name": "Salubritate Suceava",
   "categories": [
     "local_services"
@@ -8,9 +8,9 @@
     "@paulramm88"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/paulramm88/ritmic-veresti",
+  "documentation": "https://github.com/paulramm88/salubritate-suceava",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/paulramm88/ritmic-veresti/issues",
-  "version": "1.2.1"
+  "issue_tracker": "https://github.com/paulramm88/salubritate-suceava/issues",
+  "version": "1.0.0"
 }

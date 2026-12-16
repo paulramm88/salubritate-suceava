@@ -2,7 +2,7 @@
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 
 from .const import BINS
-from .entity import RitmicEntity, bin_label
+from .entity import SalubritateEntity, bin_label
 
 PARALLEL_UPDATES = 0
 
@@ -14,7 +14,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([PickupSensor(entry, key, name) for key, name in names.items()])
 
 
-class PickupSensor(RitmicEntity, SensorEntity):
+class PickupSensor(SalubritateEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.DATE
     _attr_icon = "mdi:trash-can-outline"
 

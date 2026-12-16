@@ -3,7 +3,7 @@ from datetime import timedelta
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 
-from .entity import RitmicEntity, bin_label
+from .entity import SalubritateEntity, bin_label
 
 PARALLEL_UPDATES = 0
 
@@ -12,7 +12,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([HouseholdCalendar(entry, "calendar", "Colectare la poartă")])
 
 
-class HouseholdCalendar(RitmicEntity, CalendarEntity):
+class HouseholdCalendar(SalubritateEntity, CalendarEntity):
     def events(self):
         for day, scope, bins in self.coordinator.data["rows"]:
             if scope == "door":

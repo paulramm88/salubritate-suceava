@@ -1,4 +1,4 @@
-# Verificarea celor 42 de localități rămase în versiunea 1.2.0
+# Verificarea celor 42 de localități rămase în proiectul inițial la versiunea 1.2.0
 
 La 16 decembrie 2026 am putut adăuga cel puțin o fracție pentru 11 localități. Alte 31 necesită încă date introduse local. Am căutat în anunțuri, grafice și arhive ale primăriilor, precum și pe Facebook, inclusiv la [Fritehnic](https://www.facebook.com/profile.php?id=100077129414235) și [Mitrofan](https://www.facebook.com/profile.php?id=61576971337944). Unele pagini și fotografii necesită autentificare. Rezultatele publice nu acoperă toate postările.
 
@@ -60,4 +60,4 @@ Linkurile duc la anunțuri, articole, pagini locale sau directoare de contact. O
 | [Voitinel](https://www.facebook.com/profile.php?id=100072349733827) | Mitrofan | Nu am putut verifica o recurență actuală pentru gospodării. |
 | [Zamostea](https://zamostea.ro/) | Fritehnic | Nu am putut verifica o recurență actuală pentru gospodării. |
 
-Pentru adăugarea unui program, [trimite o sursă publică](https://github.com/paulramm88/ritmic-veresti/issues) cu localitatea, traseul, tipul de deșeu, ziua și frecvența. Pentru o alternanță la două săptămâni trebuie cel puțin o dată exactă pentru fiecare grup de recipiente. Menționează dacă sticla se ridică la poartă sau se duce la un punct fix.
+Pentru adăugarea unui program, [trimite o sursă publică](https://github.com/paulramm88/salubritate-suceava/issues) cu localitatea, traseul, tipul de deșeu, ziua și frecvența. Pentru o alternanță la două săptămâni trebuie cel puțin o dată exactă pentru fiecare grup de recipiente. Menționează dacă sticla se ridică la poartă sau se duce la un punct fix.

@@ -13,7 +13,7 @@ def bin_label(key, scope):
     return BINS[key]
 
 
-class RitmicEntity(CoordinatorEntity):
+class SalubritateEntity(CoordinatorEntity):
     _attr_has_entity_name = True
 
     def __init__(self, entry, key, name):

@@ -9,7 +9,7 @@ from homeassistant import bootstrap, loader
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-DOMAIN = "ritmic_veresti"
+DOMAIN = "salubritate_suceava"
 
 
 async def check(folder):
@@ -38,8 +38,9 @@ async def check(folder):
         await hass.async_block_till_done()
         entry = result["result"]
         assert entry.state.value == "loaded", entry.state
-        sensors = [s for s in hass.states.async_all("sensor") if "ritmic" in s.entity_id]
-        calendars = [s for s in hass.states.async_all("calendar") if "ritmic" in s.entity_id]
+        entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+        sensors = [hass.states.get(e.entity_id) for e in entities if e.domain == "sensor"]
+        calendars = [hass.states.get(e.entity_id) for e in entities if e.domain == "calendar"]
         print([(s.entity_id, s.state) for s in sensors + calendars])
         assert len(sensors) == 5 and len(calendars) == 1
         for sensor in sensors:
