@@ -1,18 +1,16 @@
 """Build read-only public household feeds for Suceava county."""
 from html import escape
-from county import areas, GLASS
+from county import areas, CHANGES, GLASS
 from operators import coverage
 import json
 import re
 import unicodedata
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 from icalendar import Calendar, Event
 
-SOURCE = "https://veresti.pauldunraid.ro/api/state"
 ZONE = ZoneInfo("Europe/Bucharest")
 AREAS = areas()
 DAYS = ("luni", "marti", "miercuri", "joi", "vineri", "sambata", "duminica")
@@ -20,14 +18,6 @@ BINS = {"black": "Neagră · reziduale", "blue": "Albastră · hârtie și carto
         "yellow": "Galbenă · plastic și metal", "green": "Verde · sticlă la punct",
         "wet": "Deșeuri menajere · fracția umedă"}
 HORIZON = 120
-
-
-def fetch_items():
-    request = Request(SOURCE, headers={"Accept": "application/json",
-                                      "User-Agent": "Salubritate-Suceava/1.0 (Home Assistant calendar)"})
-    with urlopen(request, timeout=30) as response:
-        payload = json.load(response)
-    return payload["data"]["items"]
 
 
 def normalized(text):
@@ -51,14 +41,13 @@ def pattern(body):
     return {DAYS.index(d) for d in re.split(r"\s*,\s*|\s+si\s+", period)}, parity
 
 
-def dates(row, start):
-    weekdays, parity = pattern(row["body"])
+def dates(body, start, changes=()):
+    weekdays, parity = pattern(body)
     end = start + timedelta(days=HORIZON)
     result = {day: None for i in range(HORIZON)
               if (day := start + timedelta(days=i)).weekday() in weekdays
               and (parity is None or day.isocalendar().week % 2 == parity)}
     # Remove all original dates first so that moves can cross each other.
-    changes = row.get("collectionChanges", [])
     for change in changes:
         if change["kind"] not in ("move", "extra", "cancel"):
             raise ValueError("Modificare necunoscută")
@@ -92,30 +81,22 @@ def scheduled(day, rule, operator):
     return True
 
 
-def build(items, slug, now):
+def build(slug, now):
     area = AREAS[slug]
     village = area["name"]
-    if area["rules"] is not None:
-        items = [dict(type="Colectare", village=village, body=body, bins=bins,
-                      schedule=extra[0] if extra else {},
-                      collectionScope="point" if bins == ["green"] else "door")
-                 for body, bins, *extra in area["rules"]]
     start = now.astimezone(ZONE).date()
     pickups = []
-    for row in items:
-        if (row.get("type") != "Colectare" or row.get("closed") or row.get("street")
-                or row.get("village") not in (village, "Toată comuna")):
-            continue
-        scope = row.get("collectionScope", "door")
-        if area["rules"] is not None:
-            scope = row["schedule"].get("scope", scope)
-        if scope not in ("door", "point"):
-            continue
-        bins = [key for key in BINS if key in row["bins"]]
-        if not bins or set(bins) != set(row["bins"]):
+    for body, group, *extra in area["rules"]:
+        rule = extra[0] if extra else {}
+        bins = [key for key in BINS if key in group]
+        if not bins or set(bins) != set(group):
             raise ValueError("Recipient necunoscut")
-        for day, change in dates(row, start).items():
-            if area["rules"] is not None and not scheduled(day, row["schedule"], area["operator"]):
+        scope = rule.get("scope", "point" if bins == ["green"] else "door")
+        if scope not in ("door", "point"):
+            raise ValueError(f"Tip de colectare necunoscut pentru {slug}")
+        changes = CHANGES.get((slug, tuple(bins)), ())
+        for day, change in dates(body, start, changes).items():
+            if change is None and not scheduled(day, rule, area["operator"]):
                 continue
             pickup = {"date": day.isoformat(), "scope": scope, "bins": bins, "change": change}
             if "published_through" in area:
@@ -228,25 +209,13 @@ def write_feeds(feeds, now, target):
     (target.parent / "index.html").write_text(page, encoding="utf-8")
 
 
-def previous_feed(slug):
-    url = f"https://paulramm88.github.io/salubritate-suceava/v1/{slug}.json"
-    with urlopen(url, timeout=15) as response:
-        feed = json.load(response)
-    if feed["id"] != slug or feed["village"] != AREAS[slug]["name"]:
-        raise ValueError("Wrong village in previous deployment")
-    return feed
-
-
 def build_feeds(now):
-    civic = [slug for slug, area in AREAS.items() if area["rules"] is None]
-    try:
-        items = fetch_items()
-        live = {slug: build(items, slug, now) for slug in civic}
-    except (OSError, ValueError, TypeError, KeyError):
-        # Never give a cached feed a fresh timestamp. HA enforces the original 48h limit.
-        print("::warning::Verești indisponibil. Se păstrează ultimele fișiere ale comunei.")
-        live = {slug: previous_feed(slug) for slug in civic}
-    return {slug: live[slug] if slug in live else build([], slug, now) for slug in AREAS}
+    for slug, bins in CHANGES:
+        # Some operators publish multiple dated rules for the same bins.
+        rules = AREAS.get(slug, {}).get("rules", ())
+        if sum(tuple(key for key in BINS if key in group) == bins for _, group, *_ in rules) != 1:
+            raise ValueError(f"Regulă lipsă sau ambiguă pentru {slug} {bins}")
+    return {slug: build(slug, now) for slug in AREAS}
 
 
 def generate():

@@ -43,7 +43,7 @@ Pentru un memento la ora 19 în seara dinainte, creează o automatizare cu decla
 | Zonă | Program disponibil |
 |---|---|
 | [Lotul 2 Moara · grafic Ritmic](https://esitreabata.ro/estt2/wp-content/uploads/2025/05/GraficColectare_DeseuriMunicipale.pdf) | Reziduale, hârtie/carton și plastic/metal. Calendarul comun al unei comune se aplică și satelor sale. Salcea, Ipotești, Șcheia și Verești au selecții separate. |
-| [Comuna Verești](https://veresti.pauldunraid.ro/mobil#deseuri) | Aplicația Verești furnizează programul cu modificări, anulări și ridicări suplimentare, inclusiv traseul confirmat local pentru Hancea. |
+| [Comuna Verești · graficul primăriei](https://comunaveresti.ro/wp-content/uploads/2026/03/27_Grafic_UATVeresti_Colectare_Deseuri.pdf) | Reziduale luni în Bursuceni și Corocăiești, miercuri în Verești și Hancea (confirmare locală pentru Hancea). În toate cele patru sate, reciclabile marți în săptămânile impare și sticlă la punct joi în săptămânile pare. |
 | [Municipiul Suceava · tabel Ritmic](https://ritmic-com.ro/program-colectare-deseuri-urban-municipiul-suceava/) | 101 străzi și repere distincte pentru case. Ambele coloane indică fracția umedă. [Graficul PDF](https://ritmic-com.ro/wp-content/uploads/2021/12/Program-colectare-deseuri-urban-Municipiul-Suceava.xlsx-Sheet3.pdf) datează din 2021. Confirmă ziua cu operatorul înainte de a te baza pe ea. |
 | Sticlă la punct | Calendar separat dacă există date, inclusiv pentru Verești, [Salcea](https://primariasalcea.ro/media/2025%20-%20Anunturi/03_Grafic%20UAT%20Salcea%20-%20ridicare%20de%C8%99euri.pdf) și [Liteni](https://primaria-liteni.ro/wp-content/uploads/2025/05/Grafic-colectare-deseuri.pdf). |
 | [Rotmac-Eco](https://rotmac.ro/program-colectare/) | Cinci zone în Rădăuți, trei în Marginea și programe pentru Brodina, Horodnic de Sus, Putna, Sucevița și Volovăț. Alternanța de două săptămâni pornește de la 1 iunie. Zilele libere sunt cele afișate la verificare. |
@@ -85,9 +85,11 @@ Din [pagina programelor](https://paulramm88.github.io/salubritate-suceava/) copi
 
 ## Actualizare și verificare
 
-GitHub Actions regenerează fișierele la șase ore. Doar pentru comuna Verești se citesc în acel moment modificările din aplicația civică. Pentru restul zonelor se folosesc regulile verificate în depozit. Anunțurile și fotografiile de pe Facebook se verifică manual. Fluxul **Verificare grafice Ritmic** compară zilnic PDF-ul lotului 2 și tabelul municipal cu regulile salvate. Diferențele sau indisponibilitatea surselor semnalează o eroare în Actions și necesită verificare manuală. Generarea unui fișier nou nu confirmă că operatorul a actualizat graficul.
+GitHub Actions regenerează la șase ore toate cele 585 de programe din [regulile locale](county.py), [regulile operatorilor](operators.py) și fișierele JSON din acest depozit. După instalarea dependențelor, generatorul funcționează offline. Modificările din aplicația Verești și din proiectul Ritmic Suceava nu se propagă automat.
 
-Dacă aplicația Verești este indisponibilă, generatorul încearcă să păstreze ultimele patru fișiere JSON publicate pentru comună, cu data lor originală. Celelalte zone își pot actualiza calendarele independent. Dacă și recuperarea eșuează, versiunea publicată anterior rămâne online.
+Pentru o excepție confirmată în comuna Verești, editează `CHANGES` în `county.py`. Cheia conține identificatorul satului și grupul de recipiente, de exemplu `("corocaiesti", ("black",))`, `("hancea", ("blue", "yellow"))` sau `("veresti", ("green",))`. Valoarea este o listă de dicționare cu `kind` (`move`, `cancel` sau `extra`) și `date` în format `AAAA-LL-ZZ`. Pentru `move`, adaugă `to` cu noua dată. Specifică fiecare traseu afectat. Publicarea pornește și la modificarea regulilor pe ramura principală.
+
+Anunțurile și fotografiile de pe Facebook se verifică manual. Separat, fluxul **Verificare grafice Ritmic** compară zilnic PDF-ul lotului 2 și tabelul municipal cu regulile salvate. Diferențele sau indisponibilitatea surselor semnalează o eroare în Actions și necesită verificare manuală. Generarea unui fișier nou nu confirmă că operatorul a actualizat graficul.
 
 Home Assistant verifică fișierul zonei o dată pe oră. Dacă fișierul este mai vechi de 48 de ore, entitățile devin indisponibile la verificare. [GitHub poate opri rulările programate după 60 de zile de inactivitate](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). În acest caz, administratorul reactivează fluxurile din Actions.
 

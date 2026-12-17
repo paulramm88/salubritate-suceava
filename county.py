@@ -6,7 +6,11 @@ from unicodedata import combining, normalize
 
 LOT_URL = "https://esitreabata.ro/estt2/wp-content/uploads/2025/05/GraficColectare_DeseuriMunicipale.pdf"
 CITY_URL = "https://ritmic-com.ro/program-colectare-deseuri-urban-municipiul-suceava/"
+VERESTI_URL = "https://comunaveresti.ro/wp-content/uploads/2026/03/27_Grafic_UATVeresti_Colectare_Deseuri.pdf"
+# Temporary changes by route ID and bin group, independent of the regular rules.
+CHANGES = {}
 GLASS = {
+    "Verești": ("Joi · Săptămâni pare", VERESTI_URL),
     "Liteni": ("Sâmbătă", "https://primaria-liteni.ro/wp-content/uploads/2025/05/Grafic-colectare-deseuri.pdf"),
     "Salcea": ("Vineri", "https://primariasalcea.ro/media/2025%20-%20Anunturi/03_Grafic%20UAT%20Salcea%20-%20ridicare%20de%C8%99euri.pdf"),
 }
@@ -42,6 +46,7 @@ LOT = [
     ("Dumbrăveni", (), 4, 3, "odd"),
     ("Fântânele", (), 1, 2, "even"),
     ("Verești", ("Corocăiești", "Bursuceni"), 1, 2, "odd"),
+    # Hancea follows the Wednesday route, confirmed locally.
     ("Verești", ("Verești", "Hancea"), 3, 2, "odd"),
     ("Hânțești", (), 5, 4, "even"),
     ("Ilișești", (), 3, 2, "even"),
@@ -75,12 +80,9 @@ def areas():
         rules = [(WEEK[residual-1], ["black"]), (WEEK[recycling-1] + suffix, ["blue", "yellow"])]
         if uat in GLASS:
             rules.append((GLASS[uat][0], ["green"]))
+        source = VERESTI_URL if uat == "Verești" else LOT_URL
         for name in names or [uat]:
-            # Preserve the live municipal overrides, glass, Hancea and all four original IDs.
-            if uat == "Verești":
-                add(slugify(name), name, uat, "https://veresti.pauldunraid.ro/mobil#deseuri", None)
-            else:
-                add(slugify(name), name, uat, LOT_URL, rules)
+            add(slugify(name), name, uat, source, rules)
 
     streets = json.loads(Path(__file__).with_name("streets.json").read_text(encoding="utf-8"))
     for weekday, names in streets.items():
