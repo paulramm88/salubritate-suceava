@@ -1,14 +1,12 @@
 """Compare reviewed route data with the published tables, without auto-approving changes."""
 from html import unescape
 from io import BytesIO
-import json
-from pathlib import Path
 import re
 from urllib.request import Request, urlopen
 
 from pypdf import PdfReader
 
-from county import CITY_URL, LOT_URL, LOT, WEEK, slugify
+from county import CITY_URL, LOT_URL, LOT, STREETS, WEEK, slugify
 
 
 def read_lot(data):
@@ -73,6 +71,6 @@ def read(url):
 
 if __name__ == "__main__":
     verify_lot(read(LOT_URL))
-    if read_city(read(CITY_URL).decode()) != json.loads(Path("streets.json").read_text(encoding="utf-8")):
+    if read_city(read(CITY_URL).decode()) != STREETS:
         raise ValueError("Verifică traseele din municipiul Suceava")
     print("Graficele verificate corespund surselor.")

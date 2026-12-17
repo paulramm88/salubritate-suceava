@@ -2,7 +2,7 @@ name: Verificare grafice Ritmic
 on:
   push:
     branches: [main]
-    paths: [county.py, streets.json, audit_sources.py, .github/workflows/audit.yml]
+    paths: [county.py, ritmic.json, audit_sources.py, .github/workflows/audit.yml]
   schedule:
     - cron: '47 7 * * *'
   workflow_dispatch:

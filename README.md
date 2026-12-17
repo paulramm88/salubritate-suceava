@@ -85,14 +85,16 @@ Din [pagina programelor](https://paulramm88.github.io/salubritate-suceava/) copi
 
 ## Actualizare și verificare
 
-GitHub Actions regenerează la șase ore toate cele 585 de programe din [regulile locale](county.py), [regulile operatorilor](operators.py) și fișierele JSON din acest depozit. După instalarea dependențelor, generatorul funcționează offline. Modificările din aplicația Verești și din proiectul Ritmic Suceava nu se propagă automat.
+GitHub Actions regenerează la șase ore cele 585 de programe. Pentru cele 143 de trasee Ritmic, modifică [regulile și excepțiile din ritmic-suceava](https://github.com/paulramm88/ritmic-suceava/blob/main/county.py) sau [repartizarea străzilor](https://github.com/paulramm88/ritmic-suceava/blob/main/streets.json). Restul de 442 de trasee se gestionează aici, prin [regulile celorlalți operatori](operators.py) și datele locale.
 
-Pentru o excepție confirmată în comuna Verești, editează `CHANGES` în `county.py`. Cheia conține identificatorul satului și grupul de recipiente, de exemplu `("corocaiesti", ("black",))`, `("hancea", ("blue", "yellow"))` sau `("veresti", ("green",))`. Valoarea este o listă de dicționare cu `kind` (`move`, `cancel` sau `extra`) și `date` în format `AAAA-LL-ZZ`. Pentru `move`, adaugă `to` cu noua dată. Specifică fiecare traseu afectat. Publicarea pornește și la modificarea regulilor pe ramura principală.
+La fiecare rulare pe `main`, fluxul **Publicare program** citește [regulile publicate de Ritmic](https://paulramm88.github.io/ritmic-suceava/v1/ritmic-rules.json). Sincronizarea include zilele, săptămânile pare sau impare, sticla, străzile și ridicările mutate, anulate ori suplimentare. Dacă programul s-a schimbat și trece testele, fluxul actualizează [copia locală](ritmic.json) și publică programul județean în aceeași rulare. Evită editarea manuală a copiei. Pentru preluare imediat după publicarea Ritmic, pornește **Actions → Publicare program → Run workflow** pe `main`.
+
+Dacă sursa este indisponibilă sau datele noi nu trec verificările, fluxul afișează un avertisment și folosește ultima copie validată. Schimbările de acoperire (de exemplu adăugarea sau eliminarea unor trasee) necesită verificare manuală. Generarea locală funcționează offline după instalarea dependențelor. Aplicația Verești se administrează separat.
 
 Anunțurile și fotografiile de pe Facebook se verifică manual. Separat, fluxul **Verificare grafice Ritmic** compară zilnic PDF-ul lotului 2 și tabelul municipal cu regulile salvate. Diferențele sau indisponibilitatea surselor semnalează o eroare în Actions și necesită verificare manuală. Generarea unui fișier nou nu confirmă că operatorul a actualizat graficul.
 
 Home Assistant verifică fișierul zonei o dată pe oră. Dacă fișierul este mai vechi de 48 de ore, entitățile devin indisponibile la verificare. [GitHub poate opri rulările programate după 60 de zile de inactivitate](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). În acest caz, administratorul reactivează fluxurile din Actions.
 
-Pentru dezvoltare, cu Python 3.14 într-un mediu virtual, rulează `python -m pip install -r requirements.txt pypdf==7.4.0`, `python -m unittest test_generate`, `python audit_sources.py` și `python generate.py`. Directorul `public/` conține fișierele pentru GitHub Pages.
+Pentru dezvoltare, cu Python 3.14 într-un mediu virtual, rulează `python -m pip install -r requirements.txt pypdf==7.4.0`, `python -m unittest test_generate test_sync`, `python audit_sources.py` și `python generate.py`. Directorul `public/` conține fișierele pentru GitHub Pages.
 
 Codul este distribuit sub [licența MIT](LICENSE). Proiect independent de operator și de primării.

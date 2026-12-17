@@ -212,7 +212,10 @@ def write_feeds(feeds, now, target):
 def build_feeds(now):
     for slug, bins in CHANGES:
         # Some operators publish multiple dated rules for the same bins.
-        rules = AREAS.get(slug, {}).get("rules", ())
+        area = AREAS.get(slug, {})
+        if area.get("operator") != "Ritmic":
+            raise ValueError(f"Traseu Ritmic necunoscut: {slug}")
+        rules = area["rules"]
         if sum(tuple(key for key in BINS if key in group) == bins for _, group, *_ in rules) != 1:
             raise ValueError(f"Regulă lipsă sau ambiguă pentru {slug} {bins}")
     return {slug: build(slug, now) for slug in AREAS}

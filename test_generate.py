@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from icalendar import Calendar
 from generate import AREAS, build, build_feeds, calendar, dates, pattern
-from county import CHANGES, LOT, VERESTI_URL
+from county import CHANGES, GLASS, LOT, STREETS, WEEK, VERESTI_URL
 from operators import coverage
 
 NOW = datetime.fromisoformat("2026-12-15T22:15:00+00:00")
@@ -41,7 +41,7 @@ class Tests(unittest.TestCase):
                 self.assertEqual(actual, {"wet"})
             elif area["operator"] == "Ritmic":
                 self.assertEqual(actual - {"green"}, {"black", "blue", "yellow"})
-                self.assertEqual("green" in actual, area["uat"] in {"Liteni", "Salcea", "Verești"})
+                self.assertEqual("green" in actual, area["uat"] in GLASS)
             self.assertTrue(all(p["scope"] == ("point" if p["bins"] == ["green"] and key != "bilca" else "door")
                                 for p in feed["pickups"]))
 
@@ -93,37 +93,42 @@ class Tests(unittest.TestCase):
         self.assertEqual(pickups("putna", "blue")[:2], ["2026-12-19", "2027-01-02"])
         self.assertEqual(pickups("brodina", "blue")[:2], ["2026-12-26", "2027-01-09"])
 
+    @patch.dict(CHANGES, clear=True)
     def test_distinct_routes(self):
-        def first(slug, key):
-            return next(p["date"] for p in build(slug, NOW)["pickups"] if key in p["bins"])
-        self.assertEqual(first("prelipca", "black"), "2026-12-22")
-        self.assertEqual(first("salcea", "black"), "2026-12-16")
-        self.assertEqual(first("plopeni", "black"), "2026-12-17")
-        self.assertEqual(first("mihoveni", "blue"), "2026-12-29")
-        self.assertEqual(first("sfantu-ilie", "blue"), "2026-12-17")
-        self.assertEqual(first("liteni", "green"), "2026-12-19")
-        self.assertEqual(first("suceava-depoului", "wet"), "2026-12-21")
+        # Check each route against the current timetable, including ISO year rollover.
+        start = NOW.date() + timedelta(days=1)
+        days = [start + timedelta(days=i) for i in range(120)]
+        by_name = {(a["uat"], a["name"]): slug for slug, a in AREAS.items()
+                   if a["operator"] == "Ritmic"}
+        for uat, names, residual, recycling, parity in LOT:
+            for name in names or [uat]:
+                feed = build(by_name[uat, name], NOW)
+                self.assertEqual([p["date"] for p in feed["pickups"] if "black" in p["bins"]],
+                                 [str(d) for d in days if d.isoweekday() == residual])
+                expected = [str(d) for d in days if d.isoweekday() == recycling
+                            and (parity == "all" or d.isocalendar().week % 2 == (parity == "odd"))]
+                self.assertEqual([p["date"] for p in feed["pickups"] if p["bins"] == ["blue", "yellow"]],
+                                 expected)
+        for day, streets in STREETS.items():
+            for street in streets:
+                feed = build(by_name["Suceava", "Suceava · " + street], NOW)
+                self.assertEqual([p["date"] for p in feed["pickups"]],
+                                 [str(d) for d in days if WEEK[d.weekday()] == day])
 
     @patch.dict(CHANGES, clear=True)
     def test_veresti_villages(self):
-        residuals = {"bursuceni": 1, "corocaiesti": 1, "veresti": 3, "hancea": 3}
-        self.assertEqual({k for k, v in AREAS.items() if v["uat"] == "Verești"}, set(residuals))
-        # The local date is already Wednesday in Romania. This window includes ISO weeks 53 and 1.
+        villages = {k for k, v in AREAS.items() if v["uat"] == "Verești"}
+        self.assertEqual(villages, {"bursuceni", "corocaiesti", "veresti", "hancea"})
+        weekdays, parity = pattern(GLASS["Verești"][0])
         start = NOW.date() + timedelta(days=1)
-        for slug, weekday in residuals.items():
+        days = [start + timedelta(days=i) for i in range(120)]
+        expected = [str(d) for d in days if d.weekday() in weekdays
+                    and (parity is None or d.isocalendar().week % 2 == parity)]
+        for slug in villages:
             feed = build(slug, NOW)
-            self.assertEqual((feed["source"], feed["point_source"]), (VERESTI_URL, VERESTI_URL))
-            expected = []
-            for i in range(120):
-                day = start + timedelta(days=i)
-                odd = day.isocalendar().week % 2
-                if day.isoweekday() == weekday:
-                    expected.append((str(day), "door", ["black"]))
-                if day.isoweekday() == 2 and odd:
-                    expected.append((str(day), "door", ["blue", "yellow"]))
-                if day.isoweekday() == 4 and not odd:
-                    expected.append((str(day), "point", ["green"]))
-            self.assertEqual([(p["date"], p["scope"], p["bins"]) for p in feed["pickups"]], expected)
+            self.assertEqual(feed["source"], VERESTI_URL)
+            self.assertEqual(feed["point_source"], GLASS["Verești"][1])
+            self.assertEqual([p["date"] for p in feed["pickups"] if p["scope"] == "point"], expected)
 
     @patch.dict(CHANGES, clear=True)
     def test_iso_week_and_adjustments(self):
@@ -132,7 +137,9 @@ class Tests(unittest.TestCase):
         changes = [dict(kind="move", date="2026-12-09", to="2026-12-17"),
                    dict(kind="cancel", date="2026-12-16"),
                    dict(kind="extra", date="2026-12-18", note="PRIVATE")]
-        with patch.dict(CHANGES, {("veresti", ("black",)): changes}):
+        fixture = {name: dict(AREAS[name], rules=[("Miercuri", ["black"])])
+                   for name in ("veresti", "hancea")}
+        with patch.dict(AREAS, fixture), patch.dict(CHANGES, {("veresti", ("black",)): changes}):
             feeds = build_feeds(NOW)
         feed = feeds["veresti"]
         self.assertEqual([(p["date"], p["change"]) for p in feed["pickups"]

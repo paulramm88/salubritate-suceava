@@ -2,7 +2,7 @@ name: Publicare program
 on:
   push:
     branches: [main]
-    paths: [generate.py, county.py, operators.py, streets.json, cities.json, radauti.json, index.html, requirements.txt, .github/workflows/pages.yml, test_generate.py]
+    paths: [generate.py, county.py, operators.py, ritmic.json, sync_ritmic.py, cities.json, radauti.json, index.html, requirements.txt, .github/workflows/pages.yml, test_generate.py, test_sync.py]
   schedule:
     - cron: '37 */6 * * *'
   workflow_dispatch:
@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
@@ -26,8 +28,29 @@ jobs:
         with:
           python-version: '3.14'
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest test_generate
-      - run: python generate.py
+      - name: Preia programul Ritmic
+        if: github.ref == 'refs/heads/main'
+        run: python sync_ritmic.py
+      - name: Verifică și generează calendarele
+        run: |
+          if ! python -m unittest test_generate test_sync || ! python generate.py; then
+            git diff --quiet -- ritmic.json && exit 1
+            echo "::warning::Programul nou a eșuat la verificare. Se folosește copia validată."
+            git restore -- ritmic.json
+            python -m unittest test_generate test_sync
+            python generate.py
+          fi
+      - name: Salvează numai regulile Ritmic validate
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- ritmic.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- ritmic.json
+          git commit -m 'Sincronizează programul Ritmic' -- ritmic.json
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:main
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
