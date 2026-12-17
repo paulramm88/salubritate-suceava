@@ -50,6 +50,13 @@ TOWNS = {
 }
 BLACK = ["black"]
 BOTH = ["blue", "yellow"]
+GURA_HUMORULUI_HOLIDAY_NOTICE = (
+    "https://primariagurahumorului.ro/anunt-diasil-informare-desfasurare-activitate-in-perioada-sarbatorilor-de-iarna/"
+)
+GURA_HUMORULUI_FRIDAY_MOVES = {
+    ("black",): ("2026-12-21", "2026-12-28"),
+    ("blue", "yellow"): ("2026-12-22", "2026-12-29"),
+}
 
 
 def additional_routes():
@@ -216,8 +223,18 @@ def additional_routes():
                     note = "Doar reciclabile."
                 elif len(days["r"]) != 1 and uat != "Câmpulung Moldovenesc":
                     note += " Doar reziduale."
+                sources = CITY[uat]
+                if uat == "Gura Humorului":
+                    for index, (day, bins) in enumerate(rules):
+                        if day == "Vineri":
+                            moves = GURA_HUMORULUI_FRIDAY_MOVES[tuple(bins)]
+                            rules[index] = (day, bins, {"changes": [
+                                {"kind": "move", "date": original, "to": replacement}
+                                for original, replacement in zip(("2026-12-25", "2027-01-01"), moves, strict=True)
+                            ]})
+                            sources = [*CITY[uat], GURA_HUMORULUI_HOLIDAY_NOTICE]
                 yield route(uat, "Diasil Service" if diasil else "Fritehnic", 3 if diasil else 4,
-                            CITY[uat][0 if d else -1], rules, suffix, sources=CITY[uat], note=note.strip())
+                            CITY[uat][0 if d else -1], rules, suffix, sources=sources, note=note.strip())
 
 
 def coverage(areas):

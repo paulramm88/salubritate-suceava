@@ -2,9 +2,11 @@ import json
 import unittest
 from unittest.mock import patch
 from datetime import datetime, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from icalendar import Calendar
-from generate import AREAS, build, build_feeds, calendar, dates, pattern
+from generate import AREAS, build, build_feeds, calendar, dates, pattern, write_feeds
 from county import CHANGES, GLASS, LOT, STREETS, WEEK, VERESTI_URL
 from operators import coverage
 
@@ -12,6 +14,43 @@ NOW = datetime.fromisoformat("2026-12-15T22:15:00+00:00")
 
 
 class Tests(unittest.TestCase):
+    def test_diasil_gura_humorului_holidays_in_json_and_ics(self):
+        now = datetime.fromisoformat("2026-12-20T12:00:00+02:00")
+        cases = {
+            "gura-humorului-parcului": [
+                ("2026-12-21", "black", "move"), ("2026-12-21", "blue-yellow", None),
+                ("2026-12-28", "black", "move"), ("2026-12-28", "blue-yellow", None),
+                ("2027-01-04", "blue-yellow", None), ("2027-01-08", "black", None),
+            ],
+            "gura-humorului-sulina": [
+                ("2026-12-22", "blue-yellow", "move"), ("2026-12-24", "black", None),
+                ("2026-12-29", "blue-yellow", "move"), ("2026-12-31", "black", None),
+                ("2027-01-07", "black", None), ("2027-01-08", "blue-yellow", None),
+            ],
+            "falticeni-2-graniceri": [
+                (day, fraction, None)
+                for day in ("2026-12-25", "2027-01-01", "2027-01-08")
+                for fraction in ("black", "blue-yellow")
+            ],
+        }
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "v1"
+            write_feeds(build_feeds(now), now, target)
+            for slug, expected in cases.items():
+                with self.subTest(slug=slug):
+                    feed = json.loads((target / f"{slug}.json").read_text(encoding="utf-8"))
+                    self.assertCountEqual(
+                        [(p["date"], "-".join(p["bins"]), p["change"])
+                         for p in feed["pickups"] if p["date"] <= "2027-01-08"], expected
+                    )
+                    events = Calendar.from_ical((target / f"{slug}.ics").read_bytes()).walk("VEVENT")
+                    self.assertCountEqual(
+                        [(str(e["dtstart"].dt), str(e["uid"]), str(e.get("description", "")))
+                         for e in events if str(e["dtstart"].dt) <= "2027-01-08"],
+                        [(day, f"{slug}-door-{day}-{fraction}@paulramm88.github.io",
+                          "Ridicare mutată" if change else "") for day, fraction, change in expected]
+                    )
+
     def test_all_routes_offline(self):
         with patch("socket.getaddrinfo", side_effect=AssertionError("DNS")), patch(
                 "socket.socket.connect", side_effect=AssertionError("network")):

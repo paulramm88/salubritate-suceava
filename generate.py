@@ -94,7 +94,7 @@ def build(slug, now):
         scope = rule.get("scope", "point" if bins == ["green"] else "door")
         if scope not in ("door", "point"):
             raise ValueError(f"Tip de colectare necunoscut pentru {slug}")
-        changes = CHANGES.get((slug, tuple(bins)), ())
+        changes = rule.get("changes", CHANGES.get((slug, tuple(bins)), ()))
         for day, change in dates(body, start, changes).items():
             if change is None and not scheduled(day, rule, area["operator"]):
                 continue
